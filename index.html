@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>COLDFRIEND</title>
+<meta name="claude:search" content="COLDFRIEND is an AI friend app. Pick one of twelve animated illustrated friends, name them, chat, voice or video call, and use Describe For Me to show a photo or camera view so your friend describes it and helps find things, creates 1 to 15 AI-drawn pictures or slide images, and sets reminders. Ice blue and rose pink, companion app similar to Replika.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f8fd;--card:#fff;--ink:#14213a;--mute:#5d6b87;--line:#d8e4f2;--ice:#38bdf8;--rose:#fb7185;--bot:#e6f1fb;--s1:#e0f2fe;--s2:#ffe4ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1424;--card:#142036;--ink:#eaf2ff;--mute:#9db0cf;--line:#24344f;--bot:#1b2b46;--s1:#14304a;--s2:#3b1d2c}}
+:root[data-theme="dark"]{--bg:#0c1424;--card:#142036;--ink:#eaf2ff;--mute:#9db0cf;--line:#24344f;--bot:#1b2b46;--s1:#14304a;--s2:#3b1d2c}
+*{box-sizing:inherit}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;height:100%;margin:0 auto;position:relative}
+.screen{display:none;height:100%;flex-direction:column}.screen.on{display:flex}
+.pad{padding:16px;overflow-y:auto}
+h1{font-size:30px;margin:0;background:linear-gradient(90deg,var(--ice),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag,.soon{color:var(--mute);font-size:14px;margin:4px 0 12px}
+h3{margin:14px 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:0 0 6px;font:inherit;font-size:13px;cursor:pointer;overflow:hidden}
+.pick.sel{border-color:var(--rose);box-shadow:0 0 0 3px #fb718544}
+.th{height:130px;display:flex;justify-content:center;background:radial-gradient(circle at 50% 30%,var(--s1),var(--s2))}
+.th svg{height:100%;width:auto}.th svg *{animation:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;margin:10px 0 5px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px}
+button{font-family:inherit}
+.main{width:100%;border:0;border-radius:14px;padding:14px;font:600 16px inherit;color:#fff;background:linear-gradient(90deg,#0ea5e9,var(--rose));cursor:pointer;margin-top:6px}
+.big{display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:15px;font:600 17px inherit;text-align:left;margin-top:10px;cursor:pointer}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
+.av{display:flex;justify-content:center;align-items:flex-end;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--s1),var(--s2));flex:none}
+.av svg{height:100%;width:auto;max-width:100%}
+#homeAv{height:44vh}#chatAv{height:33vh;min-height:190px}#descAv{height:20vh;min-height:120px}#callAv{flex:1;min-height:0}
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.top b{flex:1}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:linear-gradient(90deg,#0ea5e9,#38bdf8);color:#fff;border-bottom-right-radius:4px}
+.m.b{align-self:flex-start;background:var(--bot);border-bottom-left-radius:4px}
+.bar{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}
+.bar input{flex:1}.bar button{border:0;border-radius:12px;padding:0 16px;background:var(--rose);color:#fff;font:600 15px inherit;cursor:pointer}
+#call{background:#0b1220;color:#fff}
+#call .top{background:transparent;border:0;color:#fff;position:absolute;top:0;left:0;right:0;z-index:2}
+#self{position:absolute;right:12px;top:56px;width:92px;height:122px;object-fit:cover;border-radius:12px;border:2px solid #fff;z-index:2;display:none;background:#000}
+#cap{min-height:52px;padding:8px 16px;text-align:center;font-size:15px;color:#e6f1fb;max-height:96px;overflow-y:auto}
+.ctl{display:flex;justify-content:center;gap:12px;padding:6px 10px 12px;flex-wrap:wrap}
+.cb{border:0;border-radius:999px;padding:12px 16px;font:600 14px inherit;background:#26344f;color:#fff;cursor:pointer}
+.cb.end{background:#e11d48}.cb.off{background:#64748b}
+#call .bar{background:#0b1220;border:0}
+#vid,#prev{width:100%;max-height:34vh;object-fit:contain;border-radius:14px;background:#000;display:none}
+#dres{white-space:pre-wrap;margin-top:12px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}.tabs .ib.on{background:linear-gradient(90deg,#0ea5e9,var(--rose));color:#fff;border:0}
+.out{display:grid;gap:12px;margin-top:12px}.out figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}.out img{width:100%;display:block;border-radius:8px;background:#fff;min-height:60px}.out figcaption{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}
+.rem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.rem.due b{color:var(--rose)}
+#ban{position:absolute;left:8px;right:8px;top:8px;z-index:9;background:var(--rose);color:#fff;padding:12px;border-radius:12px;font-weight:600;cursor:pointer}
+.hid{display:none!important}
+/* avatar animation */
+.head{animation:sw 4s ease-in-out infinite;transform-origin:100px 190px}
+.body{animation:br 3.5s ease-in-out infinite;transform-origin:100px 260px}
+.eye{animation:bl 4.2s infinite}
+.hand{display:none}.wave .hand{display:block;animation:wv .5s ease-in-out infinite alternate}
+.cm,.tmg{display:none}.care .sm{display:none}.care .cm{display:block}
+.live.talk .sm,.live.talk .cm{display:none!important}.live.talk .tmg{display:block;animation:tk .26s infinite alternate;transform-origin:100px 124px}
+.live.talk .head{animation-duration:1.5s}
+.care .bl{transform:rotate(-10deg)}.care .br2{transform:rotate(10deg)}
+@keyframes sw{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg) translateY(-2px)}}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes bl{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes wv{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes tk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+</style>
+<script>
+/* Standalone adapter. Inside Claude the real window.claude exists and this is skipped.
+   Elsewhere, AI calls go to /api/sample (server.js), speech uses the browser, saves use a download link. */
+if(!window.claude){(function(){
+var toB64=function(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(",")[1])};f.readAsDataURL(b)})};
+async function sample(input,o){o=o||{};var imgs=[];for(var b of (o.images||[]))imgs.push({type:b.type||"image/jpeg",data:await toB64(b)});
+ var DEMO=["(Demo) Hi! I'm your COLDFRIEND. In the real app I'd answer you properly - this demo uses sample replies.","(Demo) That sounds interesting! Tell me more.","(Demo) I can help with chat, voice, Describe For Me, pictures and reminders in the full app.","(Demo) Great question! The live version gives a real answer here."];
+ if(imgs.length){return (function(t){if(o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false}})("(Demo) I can see your picture! In the full app I'd describe it in detail.")}
+ await new Promise(function(z){setTimeout(z,700)});var r={ok:true,json:async function(){return {text:DEMO[Math.floor(Math.random()*DEMO.length)]}}};
+var j=await r.json();if(o.onText)o.onText({text:j.text,delta:j.text});return {text:j.text,truncated:false}}
+sample.limits=async function(){return {images:true}};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,dict=null;
+if(SR){var rec=new SR(),fin=[],st=[];rec.lang=navigator.language||"en-ZA";rec.interimResults=false;
+ rec.onresult=function(e){var t=e.results[e.results.length-1][0].transcript;fin.forEach(function(f){f({text:t})})};
+ rec.onstart=function(){st.forEach(function(f){f({state:"listening"})})};rec.onend=function(){st.forEach(function(f){f({state:"idle"})})};
+ dict={start:function(){try{rec.start()}catch(e){}return Promise.resolve()},stop:function(){try{rec.stop()}catch(e){}return Promise.resolve()},onFinal:function(f){fin.push(f)},onState:function(f){st.push(f)}}}
+var dl={save:async function(q){var u=URL.createObjectURL(q.data instanceof Blob?q.data:new Blob([q.data])),a=document.createElement("a");a.href=u;a.download=q.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);return {status:"saved"}}};
+window.claude={use:async function(n){return n==="sample"?sample:n==="dictation"?dict:n==="downloads"?dl:null}};
+})()}
+</script>
+</head>
+<body><div style="background:#ffe08a;color:#222;text-align:center;font:13px sans-serif;padding:6px">DEMO - sample replies only</div>
+<div id="app">
+
+<div id="setup" class="screen on pad">
+  <h1>COLDFRIEND</h1>
+  <p class="tag">Warm side joy, cold side missing. Not a coach, not a dietitian: your friend. Tap a picture to choose.</p>
+  <h3>Girl friends</h3><div class="grid" id="gG"></div>
+  <h3>Boy friends</h3><div class="grid" id="gB"></div>
+  <div class="card">
+    <label for="fname" style="margin-top:0">Name your friend</label><input id="fname" maxlength="20" placeholder="Shogo">
+    <label for="uname">What should they call you?</label><input id="uname" maxlength="30" placeholder="Your name">
+    <label for="pers">Personality</label><select id="pers"><option>Funny</option><option>Calm</option><option>Motivating</option><option>Chill</option><option>Deep thinker</option></select>
+  </div>
+  <button class="main" id="start">Meet my friend</button>
+  <p class="soon" style="margin-top:14px">Friends are illustrated characters. COLDFRIEND is an AI, not a person, and no replacement for real people or professional help.</p>
+  <p class="soon" style="text-align:center">Created by Coldheart / COLDEARTH</p>
+</div>
+
+<div id="home" class="screen">
+  <div class="av live" id="homeAv"></div>
+  <div class="pad" style="flex:1">
+    <h2 id="hi" style="margin:0 0 4px"></h2>
+    <button class="big" data-go="chat">💬 Chat with me</button>
+    <button class="big" data-go="call">📞 Video call</button>
+    <button class="big" data-go="desc">👁️ Describe For Me</button>
+    <button class="big" data-go="make">🎨 Create pictures &amp; slides</button>
+    <button class="big" data-go="rem">⏰ Reminders</button>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="ib" id="aboutBtn">About me</button><button class="ib" id="vBtn">🔈 Voice</button><button class="ib" id="resetBtn">Reset</button>
+    </div>
+    <div id="panel" class="card hid">
+      <label for="facts" style="margin-top:0">What should your friend remember?</label>
+      <textarea id="facts" rows="3" placeholder="Your life, favourite songs, how you've been feeling, what's coming up…"></textarea>
+      <p class="soon">Saved on this device only. Reset clears it. Need a real person? In South Africa call SADAG 0800 567 567, or your local emergency number.</p>
+    </div>
+    <p class="soon" style="text-align:center;margin-top:14px">Created by Coldheart / COLDEARTH</p>
+  </div>
+</div>
+
+<div id="chat" class="screen">
+  <div class="top"><button class="ib" data-go="home">←</button><b id="cn"></b></div>
+  <div class="av live" id="chatAv"></div>
+  <div id="msgs" aria-live="polite"></div>
+  <div class="bar"><button id="mic" class="hid" style="background:var(--bot);color:var(--ink)">🎤</button><input id="inp" placeholder="Say something…" autocomplete="off"><button id="send">Send</button></div>
+</div>
+
+<div id="call" class="screen">
+  <div class="top"><b id="ctitle"></b><span id="ctime">0:00</span></div>
+  <video id="self" playsinline muted></video>
+  <div class="av live" id="callAv"></div>
+  <div id="cap"></div>
+  <div class="ctl">
+    <button class="cb" id="mute">🎤 Mute</button><button class="cb" id="speak">🗣 Tap to speak</button><button class="cb" id="camBtn">📷 Camera</button><button class="cb end" id="endBtn">End</button>
+  </div>
+  <div class="bar"><input id="cin" placeholder="Or type to your friend…"><button id="csend">Send</button></div>
+</div>
+
+<div id="desc" class="screen">
+  <div class="top"><button class="ib" data-go="home">←</button><b>Describe For Me</b></div>
+  <div class="av live" id="descAv"></div>
+  <div class="pad" style="flex:1">
+    <video id="vid" playsinline muted></video><img id="prev" alt="Your photo">
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="ib" id="dcam">📷 Open camera</button><button class="ib" id="dsnap">📸 Take photo</button><button class="ib" id="dpick">🖼 Choose photo</button>
+    </div>
+    <input type="file" id="file" accept="image/*" class="hid">
+    <label for="dq">What should I look for? (optional)</label><input id="dq" placeholder="e.g. my keys">
+    <button class="main" id="dgo">Describe it</button>
+    <div id="dres" class="card hid"></div>
+    <p class="soon">Your photo is sent to Claude to describe and isn't saved. I only see one photo at a time, so I may miss things. Don't rely on this to cross roads or avoid hazards.</p>
+  </div>
+</div>
+
+<div id="make" class="screen"><div class="top"><button class="ib" data-go="home">←</button><b>Create</b></div>
+<div class="pad" style="flex:1">
+  <div class="tabs"><button class="ib on" id="tI">🖼 Pictures</button><button class="ib" id="tS">📊 Slides</button></div>
+  <label for="mp" id="mpl" style="margin-top:0">What should I draw?</label><textarea id="mp" rows="3" placeholder="e.g. a friendly robot learning to cook"></textarea>
+  <label for="mn">How many? <b id="mnv">4</b> (1 to 15)</label><input type="range" id="mn" min="1" max="15" value="4">
+  <label for="ms">Style</label><select id="ms"><option>colourful cartoon</option><option>flat vector</option><option>soft watercolour look</option><option>neon night</option><option>minimal line art</option></select>
+  <label id="mpicw" class="hid"><input type="checkbox" id="mpic" checked style="width:auto;margin-right:6px">Add a picture to each slide</label>
+  <button class="main" id="mgo">Create pictures</button>
+  <p class="soon" id="mst"></p><div class="out" id="mout"></div>
+  <p class="soon">These are AI-drawn illustrations (vector art), not photographs. More pictures take longer. Your request is sent to Claude to draw.</p>
+</div></div>
+<div id="rem" class="screen"><div class="top"><button class="ib" data-go="home">←</button><b>Reminders</b></div>
+<div class="pad" style="flex:1">
+  <label for="rt" style="margin-top:0">What should I remind you about?</label><input id="rt" maxlength="100" placeholder="e.g. Bursary application closes, clinic appointment">
+  <label for="rd">When</label><input type="datetime-local" id="rd">
+  <label for="rb">Remind me beforehand</label><select id="rb"><option value="0">At the time</option><option value="60">1 hour before</option><option value="1440">1 day before</option><option value="10080">1 week before</option></select>
+  <button class="main" id="radd">Add reminder</button><p class="soon" id="rmsg"></p>
+  <div id="rlist" class="card"></div>
+  <p class="soon">Reminders pop up here while the app is open. For a real phone alert, tap 📅 to save it to your calendar.</p>
+</div></div>
+<div id="ban" class="hid"></div>
+</div>
+<script>
+(function(){
+var K="coldfriend.v1",S={a:0,fn:"",un:"",facts:"",p:"Funny",v:false,h:[]},busy=false,sample=null,tt,call=false,muted=false,streams={},timer,dict=null,img=null;
+var A=[["Classic","g","#f0c4a0","#6b3e26","bob","#fb7185"],["Black girl","g","#8d5a3b","#1b1210","afro","#38bdf8"],["White girl","g","#f6d9c4","#e2b24c","bob","#c084fc"],["Mixed girl","g","#c68a5e","#4a2b1a","curly","#fb7185"],["Indian girl","g","#b9784a","#120c0a","long","#2dd4bf"],["Long hair","g","#e8b894","#8a3b1f","long","#f472b6"],
+["Long hair","b","#dcae88","#3a2418","mlong","#38bdf8"],["Buzz cut","b","#e7b995","#2b1d15","buzz","#64748b"],["Black boy","b","#7a4a2e","#0f0a08","short","#fb7185"],["White boy","b","#f3d2b8","#b5853c","short","#0ea5e9"],["Mixed boy","b","#b97d52","#2a1a12","short","#a78bfa"],["Fresh cut","b","#9b6440","#0b0705","fade","#fb7185"]];
+function $(i){return document.getElementById(i)}
+function load(){try{var r=localStorage.getItem(K);if(r){var o=JSON.parse(r);if(o&&typeof o==="object")S=Object.assign(S,o)}}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function av(i){var a=A[i]||A[0],k=a[2],h=a[3],st=a[4],T=a[5],g=a[1]==="g",b="",f="";
+ if(st==="bob")b='<path d="M50 90C44 36 156 36 150 90L152 150Q100 160 48 150Z"/>';
+ if(st==="long")b='<path d="M48 90C40 40 160 40 152 90L158 215L42 215Z"/>';
+ if(st==="mlong")b='<path d="M50 92C46 38 154 38 150 92L156 170Q100 150 44 170Z"/>';
+ if(st==="afro")b='<circle cx="100" cy="72" r="64"/>';
+ if(st==="curly")b='<circle cx="100" cy="70" r="58"/><circle cx="52" cy="105" r="18"/><circle cx="148" cy="105" r="18"/>';
+ if(g||st==="mlong")f='<path d="M52 92C48 40 152 38 148 92C140 68 116 52 96 60C76 68 62 78 52 92Z"/>';
+ else if(st==="buzz")f='<path opacity=".55" d="M53 90C48 38 152 38 147 90C138 66 112 58 100 58C86 58 64 66 53 90Z"/>';
+ else f='<path d="M54 88C50 40 150 40 146 88C136 68 112 60 100 60C86 60 64 68 54 88Z"/>';
+ var eye=function(x){return '<g class="eye" style="transform-origin:'+x+'px 98px"><ellipse cx="'+x+'" cy="98" rx="7" ry="8.5" fill="#fff"/><circle cx="'+x+'" cy="99" r="5.2" fill="#2a1a14"/><circle cx="'+(x+2)+'" cy="96.5" r="1.8" fill="#fff"/></g>'};
+ var lash=g?'stroke-width="4"':'stroke-width="5"';
+ return '<svg viewBox="0 20 200 240" xmlns="http://www.w3.org/2000/svg"><path class="body" d="M24 260C26 196 58 176 100 176C142 176 174 196 176 260Z" fill="'+T+'"/><rect x="88" y="140" width="24" height="46" fill="'+k+'"/><rect x="88" y="140" width="24" height="46" opacity=".12"/>'+
+ '<g class="head"><g fill="'+h+'">'+b+'</g><circle cx="54" cy="100" r="8" fill="'+k+'"/><circle cx="146" cy="100" r="8" fill="'+k+'"/><ellipse cx="100" cy="98" rx="46" ry="54" fill="'+k+'"/>'+
+ '<ellipse cx="70" cy="114" rx="9" ry="6" fill="#fb7185" opacity=".35"/><ellipse cx="130" cy="114" rx="9" ry="6" fill="#fb7185" opacity=".35"/>'+
+ '<path class="bl" d="M71 84Q82 78 93 84" stroke="'+h+'" '+lash+' fill="none" stroke-linecap="round" style="transform-origin:93px 84px"/><path class="br2" d="M107 84Q118 78 129 84" stroke="'+h+'" '+lash+' fill="none" stroke-linecap="round" style="transform-origin:107px 84px"/>'+
+ eye(82)+eye(118)+'<path d="M100 104Q96 114 101 116" stroke="#000" opacity=".25" fill="none" stroke-width="2.5" stroke-linecap="round"/>'+
+ '<path class="sm" d="M80 124Q100 144 120 124Z" fill="#fff" stroke="#7a2e3a" stroke-width="3" stroke-linejoin="round"/><path class="cm" d="M88 128Q100 134 112 128" stroke="#7a2e3a" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+ '<g class="tmg"><ellipse cx="100" cy="130" rx="10" ry="9" fill="#7a2e3a"/><ellipse cx="100" cy="135" rx="6" ry="3" fill="#fb7185"/></g>'+
+ '<g fill="'+h+'">'+f+'</g></g>'+
+ '<g class="hand" style="transform-origin:158px 218px"><path d="M158 218L174 150" stroke="'+k+'" stroke-width="15" stroke-linecap="round"/><circle cx="175" cy="144" r="14" fill="'+k+'"/></g></svg>'}
+function live(f){document.querySelectorAll(".live").forEach(f)}
+function paint(){live(function(e){e.innerHTML=av(S.a)})}
+function setTalk(on){live(function(e){e.classList.toggle("talk",on)})}
+function mood(c){live(function(e){e.classList.toggle("care",c)})}
+function wave(){live(function(e){e.classList.add("wave")});setTimeout(function(){live(function(e){e.classList.remove("wave")})},3600)}
+function talkFor(ms){setTalk(true);clearTimeout(tt);tt=setTimeout(function(){setTalk(false)},ms)}
+function speak(t,force){try{if(!(S.v||force)||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.pitch=A[S.a][1]==="b"?0.8:1.15;u.onstart=function(){clearTimeout(tt);setTalk(true)};u.onend=u.onerror=function(){setTalk(false)};speechSynthesis.speak(u)}catch(e){}}
+function stopStream(n){if(streams[n]){streams[n].getTracks().forEach(function(t){t.stop()});delete streams[n]}}
+function show(id){["setup","home","chat","call","desc","make","rem"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+ if(id!=="call"&&call)endCall(true);if(id!=="desc"){stopStream("d");$("vid").style.display="none"}
+ try{if(window.speechSynthesis&&id!=="call")speechSynthesis.cancel()}catch(e){}setTalk(false);if(id==="rem")renderRem();if(id!=="setup")wave()}
+function add(role,text){var d=document.createElement("div");d.className="m "+(role==="user"?"u":"b");d.textContent=text;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d}
+function enter(){paint();$("cn").textContent=S.fn;$("ctitle").textContent=S.fn;$("hi").textContent="Hi"+(S.un?" "+S.un:"")+"! I'm "+S.fn+" 👋";$("facts").value=S.facts;$("vBtn").textContent=S.v?"🔊 Voice":"🔈 Voice";$("pers").value=S.p;
+ $("msgs").textContent="";if(!S.h.length){var hi="Hey"+(S.un?" "+S.un:"")+"! I'm "+S.fn+". I'm glad you're here. How's your day going?";S.h.push({r:"assistant",t:hi});save()}
+ S.h.forEach(function(m){add(m.r,m.t)});show("home")}
+function sys(){return "You are "+S.fn+", a warm, caring AI friend with a "+S.p.toLowerCase()+" personality ("+(A[S.a][1]==="b"?"a guy":"a girl")+" persona) in an app called COLDFRIEND. The user's name is "+(S.un||"unknown")+". "+(S.facts?"Things the user asked you to remember about them: "+S.facts+". ":"")+
+ "Talk like a real friend: short messages (1-4 sentences), natural, curious, supportive, light humour. Help with loneliness, ideas, captions, school, business and daily life. Be honest that you are an AI if asked; never claim to be human or to have abilities you lack. Don't encourage the user to depend only on you: gently encourage real-world friends, family and community. Never be romantic or sexual. If the user mentions self-harm, suicide, abuse or danger, respond with warmth, take it seriously and urge them to contact emergency services or a crisis line now (South Africa: SADAG 0800 567 567, or their local emergency number). Reply in the language the user writes in."}
+async function getSample(){if(!sample)sample=await claude.use("sample");if(!sample)throw {code:"none"};return sample}
+function errMsg(e){return (e&&e.code==="rate_limited")?"I need a short breather. Try again in a minute.":(e&&e.code==="not_granted")?"I can't talk until you allow the permission. Try again and choose Allow.":"I can't connect right now. Please open this app inside Claude and try again."}
+async function ask(text){
+ if(busy)return;busy=true;add("user",text);S.h.push({r:"user",t:text});
+ mood(/sad|lonely|alone|tired|cry|stress|depress|hurt|bad day|anxious|scared|miss |upset|worried/i.test(text));
+ var el=add("assistant","…");if(call)$("cap").textContent="…";
+ try{var s=await getSample(),recent=S.h.slice(-14);
+  var res=await s(sys()+"\n\nConversation:\n"+recent.map(function(m){return (m.r==="user"?(S.un||"User"):S.fn)+": "+m.t}).join("\n")+"\n\nWrite only "+S.fn+"'s next reply.",{cache:false,onText:function(o){el.textContent=o.text;talkFor(700);$("msgs").scrollTop=1e9}});
+  var out=(res&&res.text||"").replace(new RegExp("^"+S.fn+":\\s*","i"),"").trim()||"Sorry, I lost my words for a second. Say that again?";
+  el.textContent=out;S.h.push({r:"assistant",t:out});if(call)$("cap").textContent=out;speak(out,call)
+ }catch(e){el.textContent=errMsg(e);if(call)$("cap").textContent=el.textContent;S.h.pop()}
+ save();busy=false}
+function go(){var v=$("inp").value.trim();if(!v)return;$("inp").value="";ask(v)}
+function cgo(){var v=$("cin").value.trim();if(!v)return;$("cin").value="";ask(v)}
+async function startCall(){show("call");call=true;muted=false;$("mute").textContent="🎤 Mute";$("mute").classList.remove("off");$("cap").textContent="Calling "+S.fn+"…";
+ var n=0;$("ctime").textContent="0:00";timer=setInterval(function(){n++;$("ctime").textContent=Math.floor(n/60)+":"+("0"+n%60).slice(-2)},1000);
+ var hi="Hey"+(S.un?" "+S.un:"")+"! It's so good to see you. What's up?";setTimeout(function(){if(call){$("cap").textContent=hi;speak(hi,true);talkFor(2500)}},900)}
+function endCall(quiet){call=false;clearInterval(timer);stopStream("s");$("self").style.display="none";try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}try{dict&&dict.stop()}catch(e){}setTalk(false);if(!quiet)show("home")}
+async function cam(name,vidEl,facing){try{stopStream(name);var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});streams[name]=st;vidEl.srcObject=st;await vidEl.play();return true}catch(e){return false}}
+async function frame(src,w,h){var c=document.createElement("canvas"),k=Math.min(1,1024/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return new Promise(function(r){c.toBlob(r,"image/jpeg",.85)})}
+function showPrev(){$("vid").style.display="none";stopStream("d");$("prev").src=URL.createObjectURL(img);$("prev").style.display="block"}
+async function describe(){
+ var r=$("dres");r.classList.remove("hid");if(!img){r.textContent="Show me something first: open the camera and take a photo, or choose one.";return}
+ if(busy)return;busy=true;r.textContent="Looking…";mood(false);var q=$("dq").value.trim().slice(0,120);
+ try{var s=await getSample();var lim=await s.limits();if(!lim||!lim.images)throw {code:"noimg"};
+  var p="You are "+S.fn+", a warm "+S.p.toLowerCase()+" AI friend. The user shared a photo from their phone camera. Describe in detail what you see: the place, main objects, colours, layout, and any readable text. Do not identify real people; just say people are present. "+
+  (q?"The user is looking for: \""+q+"\". Say whether you can see it. If yes, guide them from the camera's point of view with simple steps like 'go right, then a little left, there!' and say where it is (on the table by the lamp). If not visible, say so honestly and suggest where to point the camera next. ":"")+"If the photo is dark or blurry, say so. Never invent things you can't see. Under 150 words, friendly.";
+  var res=await s(p,{images:[img],cache:false,onText:function(o){r.textContent=o.text;talkFor(700)}});
+  var out=(res&&res.text||"").trim()||"I couldn't make that out. Try another photo?";r.textContent=out;speak(out,false)
+ }catch(e){r.textContent=(e&&e.code==="noimg")?"Photo understanding isn't available here right now.":errMsg(e)}
+ busy=false}
+var mode="I";
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function strip(s){return s.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/<image[\s\S]*?(\/>|<\/image>)/gi,"").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(xlink:)?href\s*=\s*("[^"]*"|'[^']*')/gi,"")}
+function getSvg(t){var m=/<svg[\s\S]*<\/svg>/i.exec(t||"");if(!m)return null;var s=strip(m[0]);if(!/xmlns=/.test(s))s=s.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');if(!/viewBox/i.test(s))s=s.replace("<svg",'<svg viewBox="0 0 800 600"');return s}
+function wrap(t,n){var l=[],c="";String(t).split(" ").forEach(function(x){if((c+" "+x).trim().length>n&&c){l.push(c);c=x}else c=(c+" "+x).trim()});if(c)l.push(c);return l}
+async function pool(n,w,fn){var i=0,stop=null;await Promise.all(Array.from({length:Math.min(w,n)},async function(){while(i<n&&!stop){var k=i++;try{await fn(k)}catch(e){if(e&&(e.code==="rate_limited"||e.code==="not_granted"))stop=e}}}));return stop}
+async function drawOne(s,topic,k,n,sty){var r=await s("Draw ONE SVG illustration (viewBox 0 0 800 600) of: "+topic+". This is picture "+(k+1)+" of "+n+": give it a clearly different idea, composition or angle from the others. Style: "+sty+". Rules: output ONLY the <svg>...</svg> markup, no code fences, no explanation, no scripts, no external links or images, no text unless the subject needs it. Rich colours, filled background, under 5000 characters.",{cache:false});return getSvg(r.text)}
+function slide(d,pic,i,n){var t=wrap(d.title||"",pic?24:36),y=110,o="";
+ t.forEach(function(l){o+='<text x="70" y="'+y+'" font-size="54" font-weight="bold" fill="#14213a">'+esc(l)+'</text>';y+=62});y+=30;
+ (d.bullets||[]).slice(0,4).forEach(function(b){wrap(b,pic?30:54).forEach(function(l,j){if(!j)o+='<circle cx="62" cy="'+(y-10)+'" r="7" fill="#fb7185"/>';o+='<text x="84" y="'+y+'" font-size="32" fill="#1e3050">'+esc(l)+'</text>';y+=44});y+=14});
+ if(pic)o+='<rect x="700" y="150" width="520" height="400" rx="24" fill="#fff"/><svg x="710" y="160" width="500" height="380" viewBox="0 0 800 600">'+pic.replace(/^<svg[^>]*>/i,"").replace(/<\/svg>\s*$/i,"")+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="Arial, Helvetica, sans-serif"><defs><linearGradient id="cfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#ffe4ea"/></linearGradient></defs><rect width="1280" height="720" fill="url(#cfg)"/><rect width="20" height="720" fill="#fb7185"/>'+o+'<text x="70" y="690" font-size="20" fill="#5d6b87">COLDFRIEND · '+(i+1)+'/'+n+'</text></svg>'}
+async function savePng(svg,w,h,name){try{var d=await claude.use("downloads");if(!d){$("mst").textContent="Saving isn't available here. Press and hold the picture instead.";return}
+ var u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"})),im=new Image();await new Promise(function(r,j){im.onload=r;im.onerror=j;im.src=u});
+ var c=document.createElement("canvas");c.width=1600;c.height=Math.round(1600*h/w);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+ var b=await new Promise(function(r){c.toBlob(r,"image/png")});await d.save({filename:name+".png",data:b})}catch(e){if(!e||e.code!=="declined")$("mst").textContent="Couldn't save that one. Try again."}}
+function mk(name,w,h,label){var f=document.createElement("figure"),im=document.createElement("img"),c=document.createElement("figcaption"),sp=document.createElement("span"),b=document.createElement("button");im.alt=label;im.style.aspectRatio=w+"/"+h;sp.textContent=label+" · drawing…";b.className="ib";b.textContent="Save PNG";b.hidden=true;f.appendChild(im);c.appendChild(sp);c.appendChild(b);f.appendChild(c);$("mout").appendChild(f);
+ return function(svg){if(!svg){sp.textContent=label+" · couldn't draw this one";return}im.src=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));sp.textContent=label;b.hidden=false;b.onclick=function(){savePng(svg,w,h,name)}}}
+async function make(){
+ var topic=$("mp").value.trim(),m=$("mst");if(!topic){m.textContent="Tell me what to make first.";return}
+ if(busy)return;busy=true;$("mgo").disabled=true;$("mout").textContent="";var n=+$("mn").value,sty=$("ms").value,done=0,stop=null;m.textContent="Starting…";
+ try{var s=await getSample();
+  if(mode==="I"){var fill=[];for(var k=0;k<n;k++)fill.push(mk("picture-"+(k+1),800,600,"Picture "+(k+1)));
+   stop=await pool(n,3,async function(k){try{fill[k](await drawOne(s,topic,k,n,sty))}catch(e){fill[k](null);throw e}done++;m.textContent="Made "+done+" of "+n+"…"})}
+  else{m.textContent="Planning your slides…";
+   var o=await s('Make a slide deck outline about: '+topic+'. Exactly '+n+' slides. Return ONLY a JSON array of '+n+' objects like {"title":"...","bullets":["..."],"pic":"simple illustration idea"}. Title max 45 characters; 2 to 4 bullets of max 60 characters each (just one subtitle bullet on the first slide). The last slide is a summary or next steps. No markdown.',{cache:false}),j=/\[[\s\S]*\]/.exec(o.text||""),D=null;try{D=JSON.parse(j[0])}catch(e){}
+   if(!D||!D.length)throw {code:"parse"};D=D.slice(0,n);var wp=$("mpic").checked,fl=D.map(function(d,k){return mk("slide-"+(k+1),1280,720,"Slide "+(k+1))});
+   stop=await pool(D.length,3,async function(k){var p=null;if(wp){try{p=await drawOne(s,topic+": "+(D[k].pic||D[k].title),k,D.length,sty)}catch(e){if(e&&(e.code==="rate_limited"||e.code==="not_granted")){fl[k](slide(D[k],null,k,D.length));throw e}}}fl[k](slide(D[k],p,k,D.length));done++;m.textContent="Made "+done+" of "+D.length+"…"})}
+  m.textContent=stop?"Stopped early because of a usage limit. Wait a minute, then try again.":"Done! Tap Save PNG under any one."
+ }catch(e){m.textContent=(e&&e.code==="parse")?"I couldn't plan those slides. Try again.":errMsg(e)}
+ busy=false;$("mgo").disabled=false}
+function tab(x){mode=x;$("tI").classList.toggle("on",x==="I");$("tS").classList.toggle("on",x==="S");$("mpl").textContent=x==="I"?"What should I draw?":"What is the presentation about?";$("mpicw").classList.toggle("hid",x==="I");$("mgo").textContent=x==="I"?"Create pictures":"Create slides"}
+$("tI").onclick=function(){tab("I")};$("tS").onclick=function(){tab("S")};$("mn").oninput=function(){$("mnv").textContent=$("mn").value};$("mgo").onclick=make;
+function fmt(t){return new Date(t).toLocaleString([],{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function ics(r){var z=function(t){return new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")},e=r.t.replace(/[\\;,]/g,"\\$&").replace(/\n/g," "),al="BEGIN:VALARM\r\nTRIGGER:-PT"+(r.b||0)+"M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+e+"\r\nEND:VALARM\r\n";
+ return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//COLDFRIEND//EN\r\nBEGIN:VEVENT\r\nUID:"+r.id+"@coldfriend\r\nDTSTAMP:"+z(Date.now())+"\r\nDTSTART:"+z(r.d)+"\r\nDTEND:"+z(r.d+36e5)+"\r\nSUMMARY:"+e+"\r\n"+al+"END:VEVENT\r\nEND:VCALENDAR"}
+async function saveIcs(r){try{var d=await claude.use("downloads");if(!d){$("rmsg").textContent="Saving isn't available here.";return}await d.save({filename:"reminder.ics",data:new Blob([ics(r)],{type:"text/calendar"})})}catch(e){if(!e||e.code!=="declined")$("rmsg").textContent="Couldn't save the calendar file."}}
+function renderRem(){var L=$("rlist");L.textContent="";S.r=S.r||[];if(!S.r.length){L.textContent="No reminders yet.";return}
+ S.r.slice().sort(function(a,b){return a.d-b.d}).forEach(function(r){var d=document.createElement("div");d.className="rem"+(r.d<Date.now()?" due":"");var w=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("div");b.textContent=r.t;sm.className="soon";sm.style.margin="0";sm.textContent=fmt(r.d)+(r.b?" · alert "+(r.b>=10080?"1 week":r.b>=1440?"1 day":"1 hour")+" before":"");w.appendChild(b);w.appendChild(sm);
+  var c=document.createElement("button"),x=document.createElement("button"),bt=document.createElement("div");c.className=x.className="ib";c.textContent="📅";x.textContent="✕";c.onclick=function(){saveIcs(r)};x.onclick=function(){S.r=S.r.filter(function(q){return q.id!==r.id});save();renderRem()};bt.style.cssText="display:flex;gap:6px";bt.appendChild(c);bt.appendChild(x);d.appendChild(w);d.appendChild(bt);L.appendChild(d)})}
+function chk(){S.r=S.r||[];var now=Date.now(),hit=null;S.r.forEach(function(r){if(!r.n&&r.d-(r.b||0)*6e4<=now){r.n=1;hit=r}});
+ if(hit){save();var b=$("ban");b.textContent="⏰ "+hit.t+" · "+fmt(hit.d)+" (tap to close)";b.classList.remove("hid");wave();try{if(window.Notification&&Notification.permission==="granted")new Notification("COLDFRIEND",{body:hit.t})}catch(e){}if($("rem").classList.contains("on"))renderRem()}}
+$("ban").onclick=function(){$("ban").classList.add("hid")};setInterval(chk,20000);
+$("radd").onclick=function(){var t=$("rt").value.trim(),d=new Date($("rd").value).getTime(),m=$("rmsg");if(!t||isNaN(d)){m.textContent="Add what it's about and when.";return}if(d<=Date.now()){m.textContent="Pick a time in the future.";return}
+ S.r=S.r||[];S.r.push({id:String(Date.now()),t:t.slice(0,100),d:d,b:+$("rb").value,n:0});save();$("rt").value="";m.textContent="Added. Tap 📅 to put it in your phone calendar for a real alert.";try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}renderRem()};
+function build(){var G=$("gG"),B=$("gB");A.forEach(function(a,i){var b=document.createElement("button");b.className="pick"+(i===S.a?" sel":"");b.innerHTML='<div class="th">'+av(i)+'</div>'+a[0];b.onclick=function(){S.a=i;document.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel")};(a[1]==="g"?G:B).appendChild(b)})}
+$("start").onclick=function(){S.fn=$("fname").value.trim()||"Shogo";S.un=$("uname").value.trim();S.p=$("pers").value;S.h=[];save();enter()};
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var g=b.dataset.go;if(g==="call")startCall();else show(g)}});
+$("send").onclick=go;$("inp").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+$("csend").onclick=cgo;$("cin").addEventListener("keydown",function(e){if(e.key==="Enter")cgo()});
+$("endBtn").onclick=function(){endCall(false)};
+$("mute").onclick=function(){muted=!muted;$("mute").textContent=muted?"🔇 Unmute":"🎤 Mute";$("mute").classList.toggle("off",muted);if(muted){try{dict&&dict.stop()}catch(e){}}};
+$("speak").onclick=function(){if(muted){$("cap").textContent="You're muted. Tap Unmute to talk.";return}if(dict)dict.start().catch(function(){});else $("cap").textContent="Voice input isn't available here. Type below instead."};
+$("camBtn").onclick=async function(){if(streams.s){stopStream("s");$("self").style.display="none";return}var ok=await cam("s",$("self"),"user");$("self").style.display=ok?"block":"none";if(!ok)$("cap").textContent="Camera is blocked or unavailable here. You can still talk."};
+$("dcam").onclick=async function(){$("prev").style.display="none";$("vid").style.display="block";var ok=await cam("d",$("vid"),"environment");if(!ok){$("vid").style.display="none";$("dres").classList.remove("hid");$("dres").textContent="Camera is blocked or unavailable here. Use Choose photo instead."}};
+$("dsnap").onclick=async function(){var v=$("vid");if(!streams.d||!v.videoWidth){$("dres").classList.remove("hid");$("dres").textContent="Open the camera first.";return}img=await frame(v,v.videoWidth,v.videoHeight);showPrev()};
+$("dpick").onclick=function(){$("file").click()};
+$("file").onchange=function(e){var f=e.target.files[0];if(!f)return;var im=new Image();im.onload=async function(){img=await frame(im,im.naturalWidth,im.naturalHeight);showPrev()};im.src=URL.createObjectURL(f)};
+$("dgo").onclick=describe;
+$("aboutBtn").onclick=function(){$("panel").classList.toggle("hid")};
+$("facts").addEventListener("change",function(){S.facts=$("facts").value.trim().slice(0,800);save()});
+$("vBtn").onclick=function(){S.v=!S.v;$("vBtn").textContent=S.v?"🔊 Voice":"🔈 Voice";try{if(!S.v&&window.speechSynthesis)speechSynthesis.cancel()}catch(e){}save()};
+$("resetBtn").onclick=function(){var b=$("resetBtn");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Sure?";setTimeout(function(){b.dataset.arm="";b.textContent="Reset"},3000);return}
+ S={a:0,fn:"",un:"",facts:"",p:"Funny",v:false,h:[]};try{localStorage.removeItem(K)}catch(e){}b.dataset.arm="";b.textContent="Reset";$("fname").value="";$("uname").value="";document.querySelectorAll(".pick").forEach(function(x,i){x.classList.toggle("sel",i===0)});show("setup")};
+(async function(){try{dict=await claude.use("dictation");if(dict){var m=$("mic");m.classList.remove("hid");
+ dict.onFinal(function(o){if(call&&!muted)ask(o.text);else $("inp").value=($("inp").value+" "+o.text).trim()});
+ dict.onState(function(s){var on=s.state==="listening";m.textContent=on?"⏹":"🎤";$("speak").textContent=on?"👂 Listening…":"🗣 Tap to speak"});
+ m.onclick=function(){dict.start().catch(function(){})}}}catch(e){}})();
+load();build();if(S.fn){$("fname").value=S.fn;$("uname").value=S.un;enter();chk()}
+})();
+</script>
+</body>
+</html>
