@@ -76,10 +76,10 @@ button{font-family:inherit}
 if(!window.claude){(function(){
 var toB64=function(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(",")[1])};f.readAsDataURL(b)})};
 async function sample(input,o){o=o||{};var imgs=[];for(var b of (o.images||[]))imgs.push({type:b.type||"image/jpeg",data:await toB64(b)});
- var DEMO=["(Demo) Hi! I'm your COLDFRIEND. In the real app I'd answer you properly - this demo uses sample replies.","(Demo) That sounds interesting! Tell me more.","(Demo) I can help with chat, voice, Describe For Me, pictures and reminders in the full app.","(Demo) Great question! The live version gives a real answer here."];
- if(imgs.length){return (function(t){if(o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false}})("(Demo) I can see your picture! In the full app I'd describe it in detail.")}
- await new Promise(function(z){setTimeout(z,700)});var r={ok:true,json:async function(){return {text:DEMO[Math.floor(Math.random()*DEMO.length)]}}};
-var j=await r.json();if(o.onText)o.onText({text:j.text,delta:j.text});return {text:j.text,truncated:false}}
+ var R=["Hey! It's so good to hear from you 😊 This is the COLDFRIEND demo, so my replies are samples. In the full app I'd really chat with you.","I love that! Tell me more. (Demo reply: the real COLDFRIEND answers you properly.)","I'm here for you, always. 💙 This demo shows how COLDFRIEND looks; the live app gives real answers.","Great question! In the full COLDFRIEND I can chat, describe pictures, help with reminders and more."];
+ if(imgs.length)R=["Demo: in the full app I'd describe this picture for you in detail (Describe For Me)."];
+ await new Promise(function(z){setTimeout(z,700)});var t=R[Math.floor(Math.random()*R.length)];
+ if(o.onText)o.onText({text:t,delta:t});return {text:t,truncated:false}}
 sample.limits=async function(){return {images:true}};
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,dict=null;
 if(SR){var rec=new SR(),fin=[],st=[];rec.lang=navigator.language||"en-ZA";rec.interimResults=false;
@@ -91,7 +91,8 @@ window.claude={use:async function(n){return n==="sample"?sample:n==="dictation"?
 })()}
 </script>
 </head>
-<body><div style="background:#ffe08a;color:#222;text-align:center;font:13px sans-serif;padding:6px">DEMO - sample replies only</div>
+<body>
+<div style="background:#18181b;color:#fff;text-align:center;font:13px system-ui;padding:6px">COLDFRIEND demo: sample replies only</div>
 <div id="app">
 
 <div id="setup" class="screen on pad">
